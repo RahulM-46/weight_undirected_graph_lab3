@@ -1,0 +1,258 @@
+WEIGHTED GRAPH - 6 LAB PRACTICE QUESTIONS WITH PYTHON CODE
+============================================================
+
+Dataset: contact-high-school-proj-graph.txt
+
+Each line in the dataset contains:
+Node1 Node2 Weight
+
+Example:
+1 2 183
+2 3 1
+3 4 85
+
+
+COMMON CODE - READ WEIGHTED GRAPH
+--------------------------------
+
+Use this function for all six questions.
+
+def read_graph(filename):
+    graph = {}
+
+    with open(filename, "r") as file:
+        for line in file:
+            u, v, w = map(int, line.split())
+
+            if u not in graph:
+                graph[u] = {}
+
+            if v not in graph:
+                graph[v] = {}
+
+            graph[u][v] = w
+            graph[v][u] = w
+
+    return graph
+
+
+QUESTION 1 - CALCULATE WEIGHTED DEGREE
+--------------------------------------
+
+Task:
+Find the sum of edge weights connected to each node.
+Display nodes whose weighted degree is greater than 1000.
+
+Code:
+
+def weighted_degree(graph):
+    for node in graph:
+        total = sum(graph[node].values())
+
+        if total > 1000:
+            print(node, total)
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+weighted_degree(graph)
+
+
+QUESTION 2 - FIND EDGES HAVING WEIGHT GREATER THAN 500
+------------------------------------------------------
+
+Task:
+Find all edges whose weight is greater than 500.
+Display Node 1, Node 2, and Weight.
+Sort the results in descending order of weight.
+
+Code:
+
+def strong_connections(graph):
+    edges = []
+
+    for u in graph:
+        for v in graph[u]:
+            if u < v and graph[u][v] > 500:
+                edges.append((u, v, graph[u][v]))
+
+    edges.sort(key=lambda x: x[2], reverse=True)
+
+    for u, v, w in edges:
+        print(u, v, w)
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+strong_connections(graph)
+
+
+QUESTION 3 - WEIGHTED COMMON NEIGHBOURS
+---------------------------------------
+
+Task:
+For every nonexistent edge (u, v), calculate the weighted common-neighbour score.
+Display the top 10 predicted edges.
+
+Formula:
+Score(u, v) = sum over common neighbours w of min(weight(u, w), weight(v, w))
+
+Code:
+
+from itertools import combinations
+
+def weighted_common(graph):
+    scores = []
+
+    for u, v in combinations(graph, 2):
+        if v not in graph[u]:
+            common = graph[u].keys() & graph[v].keys()
+            score = 0
+
+            for w in common:
+                score += min(graph[u][w], graph[v][w])
+
+            scores.append((u, v, score))
+
+    scores.sort(key=lambda x: x[2], reverse=True)
+
+    for u, v, score in scores[:10]:
+        print(u, v, score)
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+weighted_common(graph)
+
+
+QUESTION 4 - WEIGHTED JACCARD COEFFICIENT
+-----------------------------------------
+
+Task:
+Calculate the weighted Jaccard similarity for every nonexistent edge.
+Display the top 10 predicted edges.
+
+Formula:
+WJ(u, v) =
+    sum over w of min(W_uw, W_vw)
+    --------------------------------
+    sum over w of max(W_uw, W_vw)
+
+Code:
+
+from itertools import combinations
+
+def weighted_jaccard(graph):
+    scores = []
+
+    for u, v in combinations(graph, 2):
+        if v not in graph[u]:
+            nodes = graph[u].keys() | graph[v].keys()
+            numerator = 0
+            denominator = 0
+
+            for w in nodes:
+                a = graph[u].get(w, 0)
+                b = graph[v].get(w, 0)
+
+                numerator += min(a, b)
+                denominator += max(a, b)
+
+            score = numerator / denominator if denominator else 0
+            scores.append((u, v, score))
+
+    scores.sort(key=lambda x: x[2], reverse=True)
+
+    for u, v, score in scores[:10]:
+        print(u, v, score)
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+weighted_jaccard(graph)
+
+
+QUESTION 5 - FIND THE STRONGEST NEIGHBOUR OF EACH NODE
+------------------------------------------------------
+
+Task:
+For each node, find the neighbour connected by the edge with the highest weight.
+Display Node, Strongest Neighbour, and Weight.
+
+Code:
+
+def strongest_neighbour(graph):
+    for node in graph:
+        if graph[node]:
+            neighbour = max(graph[node], key=graph[node].get)
+            print(node, neighbour, graph[node][neighbour])
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+strongest_neighbour(graph)
+
+
+QUESTION 6 - WEIGHTED LINK PREDICTION AND SAVE TOP K
+----------------------------------------------------
+
+Task:
+Calculate the weighted common-neighbour score for every nonexistent edge.
+Sort scores in descending order.
+Save the top K predicted edges in Weighted.txt.
+
+Code:
+
+from itertools import combinations
+
+def weighted_prediction(graph, k):
+    scores = []
+
+    for u, v in combinations(graph, 2):
+        if v not in graph[u]:
+            common = graph[u].keys() & graph[v].keys()
+            score = 0
+
+            for w in common:
+                score += min(graph[u][w], graph[v][w])
+
+            scores.append((u, v, score))
+
+    scores.sort(key=lambda x: x[2], reverse=True)
+
+    with open("Weighted.txt", "w") as file:
+        file.write(f"Top {k} weighted predicted edges\n\n")
+
+        for i, (u, v, score) in enumerate(scores[:k], 1):
+            file.write(f"Edge {i}\n")
+            file.write(f"Node 1: {u}\n")
+            file.write(f"Node 2: {v}\n")
+            file.write(f"Score: {score}\n\n")
+
+
+graph = read_graph("contact-high-school-proj-graph.txt")
+k = int(input("Enter K: "))
+weighted_prediction(graph, k)
+
+print("Results saved successfully!")
+
+
+IMPORTANT PYTHON CONCEPTS
+-------------------------
+
+1. graph = {}                 - Create a dictionary.
+2. graph[u][v] = w            - Store an edge weight.
+3. sum()                      - Calculate a total.
+4. min()                      - Find the smaller weight.
+5. max()                      - Find the largest weight.
+6. .keys() &                  - Find common neighbours.
+7. .keys() |                  - Find the union of neighbours.
+8. combinations()             - Generate unique node pairs.
+9. sort()                     - Sort scores.
+10. open()                    - Read or write a file.
+
+
+NOTES
+-----
+
+- The graph is undirected, so every edge is stored in both directions.
+- The condition u < v prevents printing an undirected edge twice.
+- A nonexistent edge is a pair of nodes that are not directly connected.
+- These are weighted-graph practice exercises. The original project code reads
+  the node IDs and ignores the third-column weight for its unweighted
+  Jaccard and Katz calculations.
